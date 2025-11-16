@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PrimeAssistStore.com</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#050505;
+      --gold-1:#D4AF37;
+      --gold-2:#FFD66B;
+      --muted:#bfbfbf;
+      --glass: rgba(255,255,255,0.03);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(212,175,55,0.04), transparent 8%),
+        radial-gradient(1000px 400px at 90% 90%, rgba(255,214,107,0.02), transparent 10%),
+        var(--bg);
+      color:white;
+      font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:40px;
+    }
+
+    /* Header */
+    .header{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      margin-bottom:32px;
+    }
+    .logo{
+      width:72px;
+      height:72px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,var(--gold-1),var(--gold-2));
+      box-shadow:0 10px 30px rgba(212,175,55,0.12), inset 0 -6px 12px rgba(0,0,0,0.4);
+      font-weight:900;
+      color:#111;
+      font-size:22px;
+      letter-spacing:0.6px;
+    }
+    h1{
+      margin:0;
+      font-size:28px;
+      font-weight:800;
+      color:var(--gold-1);
+      text-shadow:0 2px 12px rgba(212,175,55,0.06);
+    }
+    .subtitle{
+      margin-left:8px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* Grid */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+      gap:28px;
+    }
+
+    /* Hologram product card */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(212,175,55,0.07);
+      padding:20px;
+      border-radius:14px;
+      position:relative;
+      overflow:visible;
+      min-height:360px;
+      transform-style:preserve-3d;
+      transition:transform .35s ease, box-shadow .35s ease;
+    }
+    .card:hover{
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 8px 30px rgba(212,175,55,0.06);
+    }
+
+    .card:hover .holo{
+      filter: drop-shadow(0 25px 40px rgba(0,0,0,0.8)) drop-shadow(0 0 20px rgba(212,175,55,0.3));
+    }
+
+    .card:hover .title{
+      color:var(--gold-1);
+      text-shadow:0 0 10px rgba(212,175,55,0.5);
+    }
+
+    /* Hologram stage */
+    .stage{
+      perspective:1000px;
+      height:240px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:14px;
+      position:relative;
+    }
+
+    .holo{
+      width:170px;
+      height:170px;
+      display:block;
+      transform-style:preserve-3d;
+      animation: float 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 20px 30px rgba(0,0,0,0.65));
+      position:relative;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      overflow:hidden;
+    }
+
+    .holo img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      transform: translateZ(40px) rotateX(6deg) rotateY(-8deg);
+      will-change: transform;
+      transition: transform .35s ease;
+    }
+
+    .card:hover .holo img{
+      transform: translateZ(54px) rotateX(4deg) rotateY(-6deg) scale(1.02);
+    }
+
+    /* hologram glow layers */
+    .holo:before, .holo:after{
+      content:'';
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      mix-blend-mode:screen;
+      border-radius:12px;
+    }
+    .holo:before{
+      background: radial-gradient(45% 80% at 50% 20%, rgba(212,175,55,0.18), transparent 20%),
+                  linear-gradient(180deg, rgba(255,214,107,0.06), transparent 30%);
+      filter: blur(14px);
+      opacity:0.9;
+    }
+    .holo:after{
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.06));
+      transform: rotate(8deg) translateY(-6px);
+      opacity:0.6;
+      mix-blend-mode:overlay;
+    }
+
+    /* hologram reflection / base */
+    .holo-base{
+      width:240px;
+      height:26px;
+      border-radius:999px;
+      margin-top:12px;
+      background: radial-gradient(50% 40% at 50% 30%, rgba(212,175,55,0.12), transparent 40%);
+      opacity:0.9;
+      filter: blur(6px);
+      transform: translateY(-18px) scaleX(0.86);
+    }
+
+    /* product info */
+    .title{
+      font-weight:700;
+      color:var(--gold-2);
+      font-size:15px;
+      margin-bottom:6px;
+      min-height:40px;
+    }
+    .desc{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.4;
+      height:48px;
+      overflow:hidden;
+      margin-bottom:12px;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-top:8px;
+    }
+
+    .btn{
+      padding:10px 14px;
+      border-radius:10px;
+      background:linear-gradient(90deg,var(--gold-1),var(--gold-2));
+      border:none;
+      color:#111;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 8px 20px rgba(212,175,55,0.12);
+      transition: transform .18s ease, box-shadow .3s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 12px 30px rgba(212,175,55,0.25), 0 0 20px rgba(255,214,107,0.15);
+    }
+    .btn:active{transform:translateY(1px)}
+    .ghost{
+      padding:8px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--muted);
+      background:transparent;
+      font-weight:600;
+      text-decoration:none;
+    }
+
+    /* subtle grid footer */
+    .footer{
+      margin-top:34px;
+      color:rgba(255,255,255,0.06);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+    }
+
+    /* float animation */
+    @keyframes float{
+      0%{transform: translateY(0) rotateX(0deg) rotateY(0deg)}
+      50%{transform: translateY(-8px) rotateX(3deg) rotateY(-3deg)}
+      100%{transform: translateY(0) rotateX(0deg) rotateY(0deg)}
+    }
+
+    /* Fade in animation */
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    /* Hologram popup animation */
+    @keyframes holoPopup{
+      0%{
+        opacity:0;
+        transform:scale(0.8) rotateY(-15deg);
+        filter:blur(10px);
+      }
+      50%{
+        filter:blur(0px);
+      }
+      100%{
+        opacity:1;
+        transform:scale(1) rotateY(0deg);
+      }
+    }
+
+    /* Glow pulse animation */
+    @keyframes glowPulse{
+      0%, 100%{
+        box-shadow:0 0 15px rgba(212,175,55,0.5);
+      }
+      50%{
+        box-shadow:0 0 30px rgba(212,175,55,0.8), 0 0 50px rgba(255,214,107,0.4);
+      }
+    }
+
+    /* Cart slide in */
+    @keyframes slideIn{
+      from{
+        opacity:0;
+        transform:translateX(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    /* Notification animations */
+    @keyframes slideInNotification{
+      from{
+        opacity:0;
+        transform:translateX(400px) scale(0.8);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0) scale(1);
+      }
+    }
+
+    @keyframes slideOutNotification{
+      from{
+        opacity:1;
+        transform:translateX(0) scale(1);
+      }
+      to{
+        opacity:0;
+        transform:translateX(400px) scale(0.8);
+      }
+    }
+
+    /* Button hover glow */
+    @keyframes buttonGlow{
+      0%, 100%{
+        box-shadow:0 8px 20px rgba(212,175,55,0.12);
+      }
+      50%{
+        box-shadow:0 8px 25px rgba(212,175,55,0.25), 0 0 20px rgba(255,214,107,0.15);
+      }
+    }
+
+    /* Apply animations to elements */
+    header, .cart-sidebar, main{
+      animation:fadeIn 0.6s ease-out;
+    }
+
+    .card{
+      animation:fadeIn 0.6s ease-out forwards;
+      opacity:0;
+    }
+
+    .card:nth-child(1){animation-delay:0.1s}
+    .card:nth-child(2){animation-delay:0.2s}
+    .card:nth-child(3){animation-delay:0.3s}
+    .card:nth-child(4){animation-delay:0.4s}
+    .card:nth-child(5){animation-delay:0.5s}
+    .card:nth-child(6){animation-delay:0.6s}
+
+    .holo{
+      animation:holoPopup 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn{
+      position:relative;
+      overflow:hidden;
+    }
+
+    .btn:hover{
+      animation:buttonGlow 0.6s ease-in-out infinite;
+    }
+
+    .logo{
+      animation:glowPulse 3s ease-in-out infinite;
+    }
+
+    .checkout-btn:hover{
+      animation:buttonGlow 0.6s ease-in-out infinite;
+    }
+
+    /* responsive tweaks */
+    @media (max-width:680px){
+      body{padding:20px}
+      .header{gap:12px}
+      .logo{width:56px;height:56px;font-size:18px}
+      h1{font-size:22px}
+    }
+
+    /* Cart styles */
+    .cart-icon{
+      cursor:pointer;
+      font-size:24px;
+      margin-left:auto;
+      padding:8px 12px;
+      background:rgba(212,175,55,0.1);
+      border-radius:8px;
+      transition:background .2s;
+    }
+    .cart-icon:hover{
+      background:rgba(212,175,55,0.2);
+    }
+
+    .cart-sidebar{
+      position:fixed;
+      top:0;
+      right:-320px;
+      width:300px;
+      height:100vh;
+      background:linear-gradient(180deg, rgba(20,20,20,0.98), rgba(10,10,10,0.98));
+      border-left:1px solid rgba(212,175,55,0.1);
+      padding:20px;
+      transition:right .3s ease;
+      z-index:1000;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .cart-sidebar.active{
+      right:0;
+    }
+
+    .cart-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+      border-bottom:1px solid rgba(212,175,55,0.1);
+      padding-bottom:12px;
+    }
+
+    .cart-header h3{
+      margin:0;
+      color:var(--gold-1);
+      font-size:18px;
+    }
+
+    .close-btn{
+      cursor:pointer;
+      font-size:24px;
+      color:var(--muted);
+    }
+
+    .cart-items-list{
+      flex:1;
+      overflow-y:auto;
+      margin-bottom:12px;
+    }
+
+    .cart-item-entry{
+      background:rgba(255,255,255,0.02);
+      padding:12px;
+      margin-bottom:8px;
+      border-radius:8px;
+      border:1px solid rgba(212,175,55,0.05);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .item-detail{
+      flex:1;
+    }
+
+    .item-detail-name{
+      color:var(--gold-2);
+      font-weight:600;
+      font-size:13px;
+      margin-bottom:4px;
+    }
+
+    .item-detail-price{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .item-remove{
+      cursor:pointer;
+      color:#ff6b6b;
+      font-weight:700;
+      margin-left:8px;
+    }
+
+    .cart-footer{
+      border-top:1px solid rgba(212,175,55,0.1);
+      padding-top:12px;
+    }
+
+    .cart-total-display{
+      color:var(--gold-1);
+      font-weight:700;
+      margin-bottom:12px;
+      text-align:right;
+    }
+
+    .checkout-btn{
+      display:block;
+      width:100%;
+      padding:12px;
+      text-align:center;
+      background:linear-gradient(90deg,var(--gold-1),var(--gold-2));
+      color:#111;
+      font-weight:700;
+      border-radius:10px;
+      text-decoration:none;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header" role="banner">
+    <div class="logo">
+      <img src="Lucid_Origin_A_sleek_luxurious_store_icon_featuring_a_fierce_e_1.jpg" alt="PrimeAssistStore.com Logo" style="width:100%; height:100%; object-fit:contain;">
+    </div>
+    <div>
+      <h1>PrimeAssistStore.com</h1>
+      <div class="subtitle">Black × Gold • Premium Products</div>
+    </div>
+    <div style="margin-left:auto; display:flex; gap:12px; align-items:center;">
+      <a href="Contact.html" style="color:#FFD66B; text-decoration:none; font-weight:600; font-size:13px; padding:8px 14px; border:1px solid #D4AF37; border-radius:6px; transition:all 0.3s ease;" onmouseover="this.style.background='rgba(212,175,55,0.1)'; this.style.boxShadow='0 0 15px rgba(212,175,55,0.3)'" onmouseout="this.style.background=''; this.style.boxShadow=''">
+        📧 Contact
+      </a>
+      <a href="Admin%20Login.html" style="color:#00D9FF; text-decoration:none; font-weight:600; font-size:13px; padding:8px 14px; border:1px solid #00D9FF; border-radius:6px; transition:all 0.3s ease;" onmouseover="this.style.background='rgba(0,217,255,0.1)'; this.style.boxShadow='0 0 15px rgba(0,217,255,0.3)'" onmouseout="this.style.background=''; this.style.boxShadow=''">
+        🔐 Admin
+      </a>
+      <div class="cart-icon" onclick="toggleCart()" style="cursor:pointer;">
+        🛒 <span id="cart-count">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-sidebar" class="cart-sidebar">
+    <div class="cart-header">
+      <h3>Shopping Cart</h3>
+      <span class="close-btn" onclick="toggleCart()">✕</span>
+    </div>
+    <div id="cart-items-list" class="cart-items-list"></div>
+      <div class="cart-footer">
+      <div class="cart-total-display">Total: <span id="cart-total">$0.00</span></div>
+      <button class="checkout-btn" onclick="goToCheckout()">Checkout</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="grid" aria-live="polite">
+      <!-- Product 1 -->
+      <article class="card" role="article">
+        <div class="stage">
+          <figure class="holo" aria-hidden="true">
+            <img src="https://cdn.shopify.com/s/files/1/0788/2411/2387/files/A6a3c3546cbd446af83914c348cee6be10_jpg_960x960q75_jpg.avif?v=1763219220" alt="Hand Grip Strengthener">
+          </figure>
+        </div>
+        <div class="holo-base" aria-hidden="true"></div>
+
+        <div class="title">5-60kg Adjustable Hand Grip Strength Strengthener</div>
+        <div class="desc">Tired of weak grips slowing you down? Take control with this adjustable hand grip — stronger hands, firmer wrists, unstoppable grip power.</div>
+        <div style="color:var(--gold-2); font-weight:700; margin-bottom:12px;">$8.00</div>
+        <div class="actions">
+          <button class="btn" onclick="addToCart('Hand Grip Strengthener', 8.00)">Add to Cart</button>
+          <a class="ghost" href="#">Quick View</a>
+        </div>
+      </article>
+
+      <!-- Product 2 -->
+      <article class="card">
+        <div class="stage">
+          <figure class="holo" aria-hidden="true">
+            <img src="https://cdn.shopify.com/s/files/1/0788/2411/2387/files/Hc547a5604c724bc8907dd4723d0fb3ccF.jpg?v=1763216746" alt="Quartz Futuristic Watch">
+          </figure>
+        </div>
+        <div class="holo-base" aria-hidden="true"></div>
+
+        <div class="title">Quartz Watch — Futuristic Steel Strap Luminous</div>
+        <div class="desc">A refined look for fast lives — innovation meets elegance. Luminous dial, steel strap, crafted for seconds that matter.</div>
+
+        <div class="actions">
+          <button class="btn" onclick="addToCart('Quartz Watch', 15.00)">Add to Cart</button>
+          <a class="ghost" href="#">Details</a>
+        </div>
+      </article>
+
+      <!-- Product 3 -->
+      <article class="card">
+        <div class="stage">
+          <figure class="holo" aria-hidden="true">
+            <img src="https://cdn.shopify.com/s/files/1/0788/2411/2387/files/S6875a811e9664641893e5a508b8fe3902_jpg_960x960q75_jpg.avif?v=1763215693" alt="Sports Smart Watch">
+          </figure>
+        </div>
+        <div class="holo-base" aria-hidden="true"></div>
+
+        <div class="title">Sports Smart Watch — Wireless Calls & Fitness Track</div>
+        <div class="desc">Stay connected on the go with messages, calls and activity tracking — durable, water-resistant, and built for daily training.</div>
+
+        <div class="actions">
+          <button class="btn" onclick="addToCart('Sports Smart Watch', 10.00)">Add to Cart</button>
+          <a class="ghost" href="#">Learn More</a>
+        </div>
+      </article>
+
+    </section>
+
+    <div class="footer">
+      <div>© <strong>PrimeAssistStore.com</strong> — Made in black & gold</div>
+      <div class="muted">Preview mode • Replace buy links with PayPal / Stripe when ready</div>
+    </div>
+  </main>
+
+  <!-- Optional small script: improve imagery for small screens -->
+  <script>
+    // Simple placeholder: swap to smaller images on tiny screens if you have them.
+    (function(){
+      if(window.innerWidth < 420){
+        document.querySelectorAll('.holo img').forEach(img=>{
+          // if you have smaller versions, you can swap them here
+          // e.g. img.src = img.src.replace('_960x960q75_jpg.avif', '_400x400.jpg')
+        });
+      }
+    })();
+
+    // Shopping Cart Functions
+    function addToCart(name, price){
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      
+      // Check if item already in cart
+      const existingItem = cart.find(item => item.name === name);
+      if(existingItem){
+        existingItem.qty += 1;
+      } else {
+        cart.push({name, price, qty: 1});
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartDisplay();
+      showNotification('Added to cart!');
+    }
+
+    function removeFromCart(name){
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart = cart.filter(item => item.name !== name);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartDisplay();
+    }
+
+    function updateCartDisplay(){
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const cartCount = document.getElementById('cart-count');
+      const cartItemsList = document.getElementById('cart-items-list');
+      const cartTotal = document.getElementById('cart-total');
+
+      // Update cart count
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      cartCount.textContent = totalItems;
+
+      // Update cart items display
+      cartItemsList.innerHTML = '';
+      let total = 0;
+
+      cart.forEach(item => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'cart-item-entry';
+        itemEl.innerHTML = `
+          <div class="item-detail">
+            <div class="item-detail-name">${item.name}</div>
+            <div class="item-detail-price">$${item.price.toFixed(2)} x ${item.qty}</div>
+          </div>
+          <span class="item-remove" onclick="removeFromCart('${item.name}')">✕</span>
+        `;
+        cartItemsList.appendChild(itemEl);
+        total += item.price * item.qty;
+      });
+
+      cartTotal.textContent = '$' + total.toFixed(2);
+    }
+
+    function toggleCart(){
+      const sidebar = document.getElementById('cart-sidebar');
+      sidebar.classList.toggle('active');
+    }
+
+    function showNotification(message){
+      const notification = document.createElement('div');
+      notification.textContent = message;
+      notification.style.cssText = `
+        position:fixed;
+        top:20px;
+        right:20px;
+        background:linear-gradient(135deg, var(--gold-1), var(--gold-2));
+        color:#111;
+        padding:12px 16px;
+        border-radius:8px;
+        font-weight:700;
+        z-index:1001;
+        animation:slideInNotification 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), slideOutNotification 0.4s ease-in 1.6s forwards;
+        box-shadow:0 10px 30px rgba(212,175,55,0.3);
+      `;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 2000);
+    }
+
+    function goToCheckout(){
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      if(cart.length === 0){
+        alert('Your cart is empty! Please add items before checkout.');
+        return;
+      }
+      // Navigate to checkout page
+      window.location.href = 'Checkout%20page.html';
+    }
+
+    // Initialize cart display on page load
+    updateCartDisplay();
+  </script>
+
+  <!-- PrimeAI Assistant Widget -->
+  <style>
+    @keyframes floatAI{
+      0%, 100%{transform:translateY(0px)}
+      50%{transform:translateY(-15px)}
+    }
+
+    @keyframes pulseAI{
+      0%, 100%{box-shadow:0 0 20px rgba(212,175,55,0.3)}
+      50%{box-shadow:0 0 40px rgba(212,175,55,0.7)}
+    }
+
+    @keyframes slideInChat{
+      from{
+        opacity:0;
+        transform:translateX(100px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    @keyframes fadeInMessage{
+      from{opacity:0; transform:translateY(10px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    .ai-assistant{
+      position:fixed;
+      bottom:30px;
+      right:30px;
+      z-index:999;
+    }
+
+    .ai-bubble{
+      width:70px;
+      height:70px;
+      background:linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:32px;
+      cursor:pointer;
+      animation:floatAI 3s ease-in-out infinite, pulseAI 2s ease-in-out infinite;
+      box-shadow:0 0 20px rgba(212,175,55,0.3);
+      border:2px solid var(--gold-1);
+      transition:transform 0.3s ease;
+      position:relative;
+    }
+
+    .ai-bubble:hover{
+      transform:scale(1.1);
+    }
+
+    .ai-bubble::after{
+      content:'';
+      position:absolute;
+      width:100%;
+      height:100%;
+      border:2px solid var(--gold-1);
+      border-radius:50%;
+      animation:ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      top:0;
+      left:0;
+    }
+
+    @keyframes ping{
+      75%, 100%{
+        transform:scale(2);
+        opacity:0;
+      }
+    }
+
+    .ai-label{
+      position:absolute;
+      top:-35px;
+      background:#1a1a1a;
+      color:var(--gold-2);
+      padding:8px 12px;
+      border-radius:6px;
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+      border:1px solid var(--gold-1);
+      pointer-events:none;
+    }
+
+    .ai-chat-window{
+      position:absolute;
+      bottom:100px;
+      right:0;
+      width:350px;
+      height:500px;
+      background:#1a1a1a;
+      border:2px solid var(--gold-1);
+      border-radius:12px;
+      display:flex;
+      flex-direction:column;
+      animation:slideInChat 0.4s ease-out;
+      box-shadow:0 20px 60px rgba(0,0,0,0.8);
+      display:none;
+    }
+
+    .ai-chat-window.active{
+      display:flex;
+    }
+
+    .ai-header{
+      background:linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      color:#000;
+      padding:16px;
+      font-weight:900;
+      border-radius:10px 10px 0 0;
+      text-align:center;
+      letter-spacing:1px;
+    }
+
+    .ai-messages{
+      flex:1;
+      overflow-y:auto;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .ai-message{
+      animation:fadeInMessage 0.3s ease-out;
+    }
+
+    .ai-message.user{
+      text-align:right;
+    }
+
+    .ai-message.user .message-text{
+      background:var(--gold-1);
+      color:#000;
+      margin-left:20%;
+      font-weight:600;
+    }
+
+    .ai-message.bot .message-text{
+      background:rgba(212,175,55,0.1);
+      color:var(--gold-2);
+      margin-right:20%;
+      border-left:3px solid var(--gold-1);
+      padding-left:12px;
+    }
+
+    .message-text{
+      padding:10px 14px;
+      border-radius:8px;
+      max-width:100%;
+      word-wrap:break-word;
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    .ai-input-area{
+      padding:12px;
+      border-top:1px solid rgba(212,175,55,0.2);
+      display:flex;
+      gap:8px;
+    }
+
+    .ai-input{
+      flex:1;
+      padding:10px;
+      background:rgba(212,175,55,0.05);
+      border:1px solid var(--gold-1);
+      color:white;
+      border-radius:6px;
+      font-family:"Montserrat", sans-serif;
+      font-size:13px;
+    }
+
+    .ai-input::placeholder{
+      color:rgba(212,175,55,0.5);
+    }
+
+    .ai-input:focus{
+      outline:none;
+      box-shadow:0 0 12px rgba(212,175,55,0.4);
+    }
+
+    .ai-send-btn{
+      padding:10px 16px;
+      background:var(--gold-1);
+      color:#000;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:700;
+      transition:all 0.3s ease;
+    }
+
+    .ai-send-btn:hover{
+      box-shadow:0 0 15px rgba(212,175,55,0.5);
+      transform:translateY(-2px);
+    }
+
+    .ai-close-btn{
+      position:absolute;
+      top:10px;
+      right:10px;
+      background:transparent;
+      color:#000;
+      border:none;
+      font-size:20px;
+      cursor:pointer;
+      font-weight:bold;
+    }
+  </style>
+
+  <div class="ai-assistant">
+    <div class="ai-label">PrimeAI</div>
+    <div class="ai-bubble" onclick="toggleAIChat()">🤖</div>
+    <div class="ai-chat-window" id="ai-chat-window">
+      <button class="ai-close-btn" onclick="toggleAIChat()">✕</button>
+      <div class="ai-header">PRIME AI ASSISTANT</div>
+      <div class="ai-messages" id="ai-messages"></div>
+      <div class="ai-input-area">
+        <input 
+          type="text" 
+          class="ai-input" 
+          id="ai-input" 
+          placeholder="Ask me anything..."
+          onkeypress="handleAIInput(event)"
+        >
+        <button class="ai-send-btn" onclick="sendAIMessage()">→</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const aiResponses = {
+      'hello': 'Hi there! 👋 I\'m PrimeAI, your shopping assistant. How can I help you today?',
+      'products': 'We have 3 premium products: Hand Grip ($8.00), Quartz Watch ($15.00), and Sports Smart Watch ($10.00). Which interests you?',
+      'cart': 'Check your cart in the top right! You can add/remove items anytime.',
+      'checkout': 'Ready to buy? Click the checkout button in your cart sidebar!',
+      'payment': 'We use Stripe for secure payments. Your data is 100% protected.',
+      'shipping': 'Orders are typically processed within 24-48 hours.',
+      'contact': 'Need help? Visit our Contact page or email xeditify@gmail.com',
+      'admin': 'Only the owner can access the admin dashboard with their credentials.',
+      'price': 'Looking for a specific product? I can help you find the best deal!',
+      'hi': 'Hey! What can I assist you with today? 😊',
+      'help': 'I can answer questions about products, pricing, shipping, payments, and more!',
+      'default': 'That\'s a great question! I can help with products, pricing, checkout, and more. What specifically would you like to know?'
+    };
+
+    function toggleAIChat(){
+      const chatWindow = document.getElementById('ai-chat-window');
+      chatWindow.classList.toggle('active');
+      if(chatWindow.classList.contains('active')){
+        document.getElementById('ai-input').focus();
+      }
+    }
+
+    function sendAIMessage(){
+      const input = document.getElementById('ai-input');
+      const message = input.value.trim();
+      
+      if(!message) return;
+
+      // Add user message
+      addAIMessage(message, 'user');
+      input.value = '';
+
+      // Get AI response
+      setTimeout(() => {
+        const response = getAIResponse(message);
+        addAIMessage(response, 'bot');
+      }, 300);
+    }
+
+    function handleAIInput(event){
+      if(event.key === 'Enter'){
+        sendAIMessage();
+      }
+    }
+
+    function addAIMessage(text, sender){
+      const messagesContainer = document.getElementById('ai-messages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `ai-message ${sender}`;
+      messageDiv.innerHTML = `<div class="message-text">${text}</div>`;
+      messagesContainer.appendChild(messageDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function getAIResponse(message){
+      const msg = message.toLowerCase();
+      
+      for(let key in aiResponses){
+        if(msg.includes(key)){
+          return aiResponses[key];
+        }
+      }
+      
+      return aiResponses['default'];
+    }
+  </script>
+
+</body>
+</html>

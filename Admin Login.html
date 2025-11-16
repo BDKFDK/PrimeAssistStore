@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal • PrimeAssistStore.com</title>
+
+  <style>
+    :root{
+      --bg:#000;
+      --gold-1:#D4AF37;
+      --gold-2:#FFD66B;
+      --neon-blue:#00D9FF;
+      --neon-purple:#FF006E;
+      --muted:#bfbfbf;
+    }
+
+    *{box-sizing:border-box}
+    html, body{
+      margin:0;
+      padding:0;
+      width:100%;
+      height:100%;
+      background:var(--bg);
+      color:white;
+      font-family:"Montserrat", sans-serif;
+      overflow:hidden;
+    }
+
+    /* Lightning background animation */
+    @keyframes lightning{
+      0%, 100%{
+        background:var(--bg);
+        box-shadow:none;
+      }
+      50%{
+        background:rgba(0, 217, 255, 0.05);
+        box-shadow:0 0 100px rgba(0, 217, 255, 0.3), inset 0 0 100px rgba(0, 217, 255, 0.1);
+      }
+    }
+
+    @keyframes neonGlow{
+      0%, 100%{
+        text-shadow:0 0 10px rgba(0, 217, 255, 0.5), 0 0 20px rgba(255, 0, 110, 0.3);
+      }
+      50%{
+        text-shadow:0 0 20px rgba(0, 217, 255, 0.8), 0 0 40px rgba(255, 0, 110, 0.6), 0 0 60px rgba(212, 175, 55, 0.4);
+      }
+    }
+
+    @keyframes slideInDown{
+      from{
+        opacity:0;
+        transform:translateY(-50px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0}
+      to{opacity:1}
+    }
+
+    @keyframes electricPulse{
+      0%, 100%{
+        box-shadow:0 0 10px rgba(0, 217, 255, 0.4);
+      }
+      50%{
+        box-shadow:0 0 30px rgba(0, 217, 255, 0.8), 0 0 50px rgba(255, 0, 110, 0.5);
+      }
+    }
+
+    @keyframes lockHover{
+      0%, 100%{
+        transform:scale(1) rotate(0deg);
+      }
+      50%{
+        transform:scale(1.1) rotate(5deg);
+      }
+    }
+
+    body{
+      animation:lightning 8s ease-in-out infinite;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .login-container{
+      width:100%;
+      max-width:450px;
+      padding:40px;
+      animation:slideInDown 0.8s ease-out;
+    }
+
+    .login-header{
+      text-align:center;
+      margin-bottom:40px;
+    }
+
+    .logo-lock{
+      font-size:60px;
+      animation:lockHover 3s ease-in-out infinite;
+      margin-bottom:20px;
+    }
+
+    h1{
+      font-size:32px;
+      font-weight:900;
+      animation:neonGlow 3s ease-in-out infinite;
+      margin:0;
+      letter-spacing:2px;
+    }
+
+    .subtitle{
+      color:var(--neon-blue);
+      font-size:13px;
+      margin-top:8px;
+      letter-spacing:1px;
+      animation:fadeIn 1.5s ease-out;
+    }
+
+    .login-form{
+      background:rgba(0, 0, 0, 0.8);
+      border:2px solid var(--neon-blue);
+      padding:30px;
+      border-radius:10px;
+      animation:electricPulse 3s ease-in-out infinite;
+      backdrop-filter:blur(10px);
+      box-shadow:0 0 30px rgba(0, 217, 255, 0.2), inset 0 0 30px rgba(0, 217, 255, 0.05);
+    }
+
+    .form-group{
+      margin-bottom:20px;
+      animation:fadeIn 0.8s ease-out;
+    }
+
+    .form-group:nth-child(1){animation-delay:0.3s}
+    .form-group:nth-child(2){animation-delay:0.4s}
+    .form-group:nth-child(3){animation-delay:0.5s}
+
+    label{
+      display:block;
+      color:var(--neon-blue);
+      font-weight:600;
+      margin-bottom:8px;
+      font-size:13px;
+      letter-spacing:1px;
+    }
+
+    input[type="email"],
+    input[type="password"]{
+      width:100%;
+      padding:12px;
+      background:rgba(0, 217, 255, 0.05);
+      border:1px solid var(--neon-blue);
+      border-radius:8px;
+      color:white;
+      font-family:"Montserrat", sans-serif;
+      font-size:14px;
+      transition:all 0.3s ease;
+    }
+
+    input[type="email"]:focus,
+    input[type="password"]:focus{
+      outline:none;
+      background:rgba(0, 217, 255, 0.1);
+      box-shadow:0 0 20px rgba(0, 217, 255, 0.5), inset 0 0 10px rgba(0, 217, 255, 0.2);
+      border-color:var(--gold-1);
+    }
+
+    input::placeholder{
+      color:rgba(0, 217, 255, 0.5);
+    }
+
+    .login-btn{
+      width:100%;
+      padding:14px;
+      background:linear-gradient(135deg, var(--neon-blue), var(--gold-1));
+      border:none;
+      border-radius:8px;
+      color:#000;
+      font-weight:900;
+      font-size:16px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      letter-spacing:1px;
+      box-shadow:0 0 20px rgba(0, 217, 255, 0.3);
+    }
+
+    .login-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 0 40px rgba(0, 217, 255, 0.6), 0 0 80px rgba(255, 0, 110, 0.3);
+    }
+
+    .login-btn:active{
+      transform:translateY(0);
+    }
+
+    .error-message{
+      color:#FF006E;
+      font-size:13px;
+      margin-top:10px;
+      text-align:center;
+      animation:slideInDown 0.4s ease-out;
+      text-shadow:0 0 10px rgba(255, 0, 110, 0.5);
+    }
+
+    .back-link{
+      text-align:center;
+      margin-top:20px;
+    }
+
+    .back-link a{
+      color:var(--neon-blue);
+      text-decoration:none;
+      font-weight:600;
+      font-size:13px;
+      transition:all 0.3s ease;
+    }
+
+    .back-link a:hover{
+      color:var(--gold-1);
+      text-shadow:0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    /* Animated grid background */
+    .grid-bg{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      z-index:-1;
+      opacity:0.03;
+      background-image:
+        linear-gradient(0deg, transparent 24%, rgba(0, 217, 255, 0.1) 25%, rgba(0, 217, 255, 0.1) 26%, transparent 27%, transparent 74%, rgba(0, 217, 255, 0.1) 75%, rgba(0, 217, 255, 0.1) 76%, transparent 77%, transparent),
+        linear-gradient(90deg, transparent 24%, rgba(0, 217, 255, 0.1) 25%, rgba(0, 217, 255, 0.1) 26%, transparent 27%, transparent 74%, rgba(0, 217, 255, 0.1) 75%, rgba(0, 217, 255, 0.1) 76%, transparent 77%, transparent);
+      background-size:50px 50px;
+      animation:slideInDown 20s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid-bg"></div>
+
+  <div class="login-container">
+    <div class="login-header">
+      <div class="logo-lock">🔐</div>
+      <h1>ADMIN PORTAL</h1>
+      <div class="subtitle">SECURE ACCESS REQUIRED</div>
+    </div>
+
+    <form class="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input 
+          type="email" 
+          id="email" 
+          placeholder="your@email.com"
+          required
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          placeholder="••••••••••"
+          required
+          autocomplete="off"
+        >
+      </div>
+
+      <button type="submit" class="login-btn">AUTHENTICATE</button>
+      <div id="error-msg" class="error-message"></div>
+    </form>
+
+    <div class="back-link">
+      <a href="Homepage.html">← Back to Store</a>
+    </div>
+  </div>
+
+  <script>
+    // Admin credentials (hashed in production)
+    const ADMIN_EMAIL = 'xeditify@gmail.com';
+    const ADMIN_PASSWORD = 'PrimeAssistStore123';
+
+    function handleLogin(event){
+      event.preventDefault();
+      
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const errorMsg = document.getElementById('error-msg');
+
+      if(!email || !password){
+        errorMsg.textContent = '❌ Email and password required';
+        return;
+      }
+
+      if(email === ADMIN_EMAIL && password === ADMIN_PASSWORD){
+        // Set session token
+        localStorage.setItem('admin_token', btoa(email + ':' + password + ':' + Date.now()));
+        localStorage.setItem('admin_email', email);
+        
+        // Redirect to admin dashboard
+        window.location.href = 'Admin Dashboard.html';
+      } else {
+        errorMsg.textContent = '❌ Invalid email or password';
+        document.getElementById('password').value = '';
+      }
+    }
+  </script>
+
+</body>
+</html>

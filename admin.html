@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard • PrimeAssistStore.com</title>
+
+  <style>
+    :root{
+      --bg:#050505;
+      --gold-1:#D4AF37;
+      --gold-2:#FFD66B;
+      --muted:#bfbfbf;
+      --red:#ff6b6b;
+      --green:#51cf66;
+      --blue:#4dabf7;
+    }
+
+    *{box-sizing:border-box}
+    html, body{
+      height:100%;
+      margin:0;
+    }
+    
+    body{
+      background:var(--bg);
+      color:white;
+      font-family:"Montserrat", sans-serif;
+      overflow:hidden;
+    }
+
+    /* Animated background */
+    .bg-animation{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:
+        radial-gradient(1500px 800px at 20% 30%, rgba(212,175,55,0.08), transparent 15%),
+        radial-gradient(1200px 600px at 80% 70%, rgba(77,171,247,0.06), transparent 12%),
+        var(--bg);
+      z-index:-1;
+      animation:bgFlow 15s ease-in-out infinite;
+    }
+
+    @keyframes bgFlow{
+      0%, 100%{
+        background:
+          radial-gradient(1500px 800px at 20% 30%, rgba(212,175,55,0.08), transparent 15%),
+          radial-gradient(1200px 600px at 80% 70%, rgba(77,171,247,0.06), transparent 12%),
+          var(--bg);
+      }
+      50%{
+        background:
+          radial-gradient(1500px 800px at 30% 40%, rgba(212,175,55,0.1), transparent 15%),
+          radial-gradient(1200px 600px at 70% 60%, rgba(77,171,247,0.08), transparent 12%),
+          var(--bg);
+      }
+    }
+
+    /* Login Screen */
+    .login-container{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:100;
+      animation:fadeIn 0.6s ease-out;
+    }
+
+    .login-box{
+      background:linear-gradient(135deg, rgba(20,20,20,0.95), rgba(30,30,30,0.95));
+      border:2px solid rgba(212,175,55,0.3);
+      padding:40px;
+      border-radius:16px;
+      width:100%;
+      max-width:400px;
+      backdrop-filter:blur(10px);
+      box-shadow:0 0 60px rgba(212,175,55,0.2), inset 0 0 30px rgba(212,175,55,0.05);
+      animation:popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn{
+      from{
+        opacity:0;
+        transform:scale(0.8) rotateY(-20deg);
+        filter:blur(20px);
+      }
+      to{
+        opacity:1;
+        transform:scale(1) rotateY(0);
+        filter:blur(0);
+      }
+    }
+
+    .login-box h2{
+      text-align:center;
+      color:var(--gold-1);
+      margin:0 0 30px 0;
+      font-size:24px;
+      text-shadow:0 0 20px rgba(212,175,55,0.4);
+    }
+
+    .login-box .form-group{
+      margin-bottom:20px;
+    }
+
+    .login-box label{
+      display:block;
+      color:var(--gold-2);
+      font-weight:600;
+      margin-bottom:8px;
+      font-size:13px;
+    }
+
+    .login-box input{
+      width:100%;
+      padding:12px;
+      background:rgba(0,0,0,0.4);
+      border:1px solid rgba(212,175,55,0.2);
+      color:white;
+      border-radius:8px;
+      font-family:"Montserrat", sans-serif;
+      transition:all 0.3s ease;
+    }
+
+    .login-box input:focus{
+      outline:none;
+      border-color:var(--gold-1);
+      background:rgba(0,0,0,0.6);
+      box-shadow:0 0 20px rgba(212,175,55,0.3);
+    }
+
+    .login-btn{
+      width:100%;
+      padding:14px;
+      background:linear-gradient(90deg, var(--gold-1), var(--gold-2));
+      border:none;
+      color:#111;
+      font-weight:900;
+      border-radius:10px;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-size:16px;
+    }
+
+    .login-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 0 30px rgba(212,175,55,0.4);
+    }
+
+    .login-error{
+      color:var(--red);
+      text-align:center;
+      margin-top:12px;
+      font-size:13px;
+      animation:shake 0.4s ease-in-out;
+    }
+
+    @keyframes shake{
+      0%, 100%{transform:translateX(0)}
+      25%{transform:translateX(-8px)}
+      75%{transform:translateX(8px)}
+    }
+
+    /* Dashboard */
+    .dashboard{
+      display:none;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    .dashboard.active{
+      display:flex;
+    }
+
+    .sidebar{
+      width:280px;
+      background:linear-gradient(180deg, rgba(20,20,20,0.9), rgba(15,15,15,0.95));
+      border-right:1px solid rgba(212,175,55,0.1);
+      padding:30px 20px;
+      overflow-y:auto;
+      animation:slideInLeft 0.6s ease-out;
+    }
+
+    @keyframes slideInLeft{
+      from{
+        opacity:0;
+        transform:translateX(-50px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    .sidebar h3{
+      color:var(--gold-1);
+      margin:0 0 20px 0;
+      font-size:14px;
+      text-transform:uppercase;
+      letter-spacing:2px;
+      text-shadow:0 0 10px rgba(212,175,55,0.3);
+    }
+
+    .sidebar-menu{
+      list-style:none;
+      margin:0;
+      padding:0;
+    }
+
+    .sidebar-menu li{
+      margin-bottom:12px;
+    }
+
+    .sidebar-menu button{
+      width:100%;
+      padding:12px;
+      background:transparent;
+      border:1px solid rgba(212,175,55,0.1);
+      color:var(--muted);
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      transition:all 0.3s ease;
+      font-family:"Montserrat", sans-serif;
+    }
+
+    .sidebar-menu button:hover,
+    .sidebar-menu button.active{
+      background:rgba(212,175,55,0.1);
+      border-color:var(--gold-1);
+      color:var(--gold-1);
+      box-shadow:0 0 15px rgba(212,175,55,0.2);
+    }
+
+    .main-content{
+      flex:1;
+      overflow-y:auto;
+      padding:30px;
+      animation:slideInRight 0.6s ease-out;
+    }
+
+    @keyframes slideInRight{
+      from{
+        opacity:0;
+        transform:translateX(50px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    .content-section{
+      display:none;
+    }
+
+    .content-section.active{
+      display:block;
+      animation:fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0; transform:translateY(10px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    h1{
+      color:var(--gold-1);
+      margin:0 0 30px 0;
+      font-size:32px;
+      text-shadow:0 0 20px rgba(212,175,55,0.2);
+    }
+
+    /* Orders Table */
+    .orders-table{
+      width:100%;
+      border-collapse:collapse;
+      background:rgba(255,255,255,0.02);
+      border-radius:12px;
+      overflow:hidden;
+      border:1px solid rgba(212,175,55,0.1);
+    }
+
+    .orders-table thead{
+      background:rgba(212,175,55,0.1);
+    }
+
+    .orders-table th{
+      color:var(--gold-2);
+      padding:16px;
+      text-align:left;
+      font-weight:700;
+      border-bottom:2px solid rgba(212,175,55,0.2);
+    }
+
+    .orders-table td{
+      padding:16px;
+      border-bottom:1px solid rgba(212,175,55,0.05);
+    }
+
+    .orders-table tr:hover{
+      background:rgba(212,175,55,0.05);
+    }
+
+    .order-status{
+      display:inline-block;
+      padding:6px 12px;
+      border-radius:20px;
+      font-size:12px;
+      font-weight:700;
+      text-transform:uppercase;
+    }
+
+    .status-pending{
+      background:rgba(255,193,7,0.2);
+      color:#ffc107;
+    }
+
+    .status-shipped{
+      background:rgba(76,175,80,0.2);
+      color:#4caf50;
+    }
+
+    .status-delivered{
+      background:rgba(81,207,102,0.2);
+      color:var(--green);
+    }
+
+    .send-btn{
+      padding:8px 16px;
+      background:linear-gradient(90deg, var(--blue), #00bcd4);
+      border:none;
+      color:white;
+      border-radius:6px;
+      cursor:pointer;
+      font-weight:700;
+      transition:all 0.3s ease;
+    }
+
+    .send-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 0 20px rgba(77,171,247,0.4);
+    }
+
+    .send-btn.shipped{
+      background:linear-gradient(90deg, var(--green), #66bb6a);
+    }
+
+    /* Stats */
+    .stats-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:20px;
+      margin-bottom:30px;
+    }
+
+    .stat-card{
+      background:linear-gradient(135deg, rgba(212,175,55,0.1), rgba(77,171,247,0.05));
+      border:1px solid rgba(212,175,55,0.2);
+      padding:24px;
+      border-radius:12px;
+      animation:fadeIn 0.6s ease-out forwards;
+      opacity:0;
+    }
+
+    .stat-card:nth-child(1){animation-delay:0.1s}
+    .stat-card:nth-child(2){animation-delay:0.2s}
+    .stat-card:nth-child(3){animation-delay:0.3s}
+    .stat-card:nth-child(4){animation-delay:0.4s}
+
+    .stat-card h3{
+      color:var(--muted);
+      margin:0 0 12px 0;
+      font-size:13px;
+      text-transform:uppercase;
+    }
+
+    .stat-value{
+      color:var(--gold-1);
+      font-size:32px;
+      font-weight:900;
+      text-shadow:0 0 15px rgba(212,175,55,0.3);
+    }
+
+    /* Logout */
+    .logout-btn{
+      position:absolute;
+      top:30px;
+      right:30px;
+      padding:10px 20px;
+      background:rgba(255,107,107,0.2);
+      border:1px solid var(--red);
+      color:var(--red);
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:700;
+      transition:all 0.3s ease;
+    }
+
+    .logout-btn:hover{
+      background:rgba(255,107,107,0.3);
+      box-shadow:0 0 20px rgba(255,107,107,0.3);
+    }
+
+    /* Animation for shipped */
+    @keyframes shipAnimation{
+      0%{
+        transform:translateY(0);
+        opacity:1;
+      }
+      50%{
+        transform:translateY(-20px);
+      }
+      100%{
+        transform:translateY(0);
+        opacity:1;
+      }
+    }
+
+    .shipping{
+      animation:shipAnimation 0.6s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-animation"></div>
+
+<!-- Login Screen -->
+<div id="loginContainer" class="login-container">
+  <div class="login-box">
+    <h2>⚡ Admin Access</h2>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="adminEmail" placeholder="admin@primeassist.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="adminPassword" placeholder="••••••••">
+    </div>
+    <button class="login-btn" onclick="loginAdmin()">Access Dashboard</button>
+    <div id="loginError" class="login-error"></div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="dashboard">
+  <button class="logout-btn" onclick="logout()">Logout</button>
+
+  <div class="sidebar">
+    <h3>Menu</h3>
+    <ul class="sidebar-menu">
+      <li><button class="nav-btn active" onclick="switchSection('overview')">📊 Overview</button></li>
+      <li><button class="nav-btn" onclick="switchSection('orders')">📦 Orders</button></li>
+      <li><button class="nav-btn" onclick="switchSection('messages')">💬 Messages</button></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <!-- Overview Section -->
+    <section id="overview" class="content-section active">
+      <h1>Dashboard Overview</h1>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Orders</h3>
+          <div class="stat-value" id="totalOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Revenue</h3>
+          <div class="stat-value" id="totalRevenue">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <h3>Pending Ships</h3>
+          <div class="stat-value" id="pendingOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Shipped</h3>
+          <div class="stat-value" id="shippedOrders">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Orders Section -->
+    <section id="orders" class="content-section">
+      <h1>Order Management</h1>
+      <div id="ordersContainer" style="overflow-x:auto;">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTable">
+            <tr><td colspan="5" style="text-align:center; color:var(--muted);">No orders yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Messages Section -->
+    <section id="messages" class="content-section">
+      <h1>Contact Messages</h1>
+      <div id="messagesContainer" style="max-height:600px; overflow-y:auto;">
+        <div style="color:var(--muted); text-align:center; padding:40px;">No messages yet. Check back soon!</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Admin credentials (CHANGE THESE!)
+  const ADMIN_EMAIL = 'admin@primeassist.com';
+  const ADMIN_PASSWORD = 'SecurePass123!';
+
+  // Check if already logged in
+  window.addEventListener('load', () => {
+    const token = localStorage.getItem('adminToken');
+    if(token && token === 'authenticated'){
+      showDashboard();
+      loadData();
+    }
+  });
+
+  function loginAdmin(){
+    const email = document.getElementById('adminEmail').value.trim();
+    const password = document.getElementById('adminPassword').value.trim();
+    const errorDiv = document.getElementById('loginError');
+
+    if(!email || !password){
+      errorDiv.textContent = 'Please enter both email and password';
+      return;
+    }
+
+    if(email === ADMIN_EMAIL && password === ADMIN_PASSWORD){
+      localStorage.setItem('adminToken', 'authenticated');
+      errorDiv.textContent = '';
+      showDashboard();
+      loadData();
+    } else {
+      errorDiv.textContent = '❌ Invalid credentials. Access denied.';
+      document.getElementById('adminPassword').value = '';
+    }
+  }
+
+  function showDashboard(){
+    document.getElementById('loginContainer').style.display = 'none';
+    document.getElementById('dashboard').classList.add('active');
+  }
+
+  function logout(){
+    localStorage.removeItem('adminToken');
+    location.reload();
+  }
+
+  function switchSection(section){
+    // Hide all sections
+    document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+    // Show selected section
+    const sectionEl = document.getElementById(section);
+    if(sectionEl) sectionEl.classList.add('active');
+
+    // Mark clicked nav button active (safe lookup)
+    const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
+    for(const btn of navBtns){
+      const onclick = btn.getAttribute('onclick') || '';
+      if(onclick.indexOf(`'${section}'`) !== -1 || onclick.indexOf(`"${section}"`) !== -1){
+        btn.classList.add('active');
+        break;
+      }
+    }
+
+    if(section === 'orders'){
+      loadOrders();
+    } else if(section === 'messages'){
+      loadMessages();
+    }
+  }
+
+  function loadData(){
+    loadStats();
+  }
+
+  function loadStats(){
+    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const totalOrders = orders.length;
+    const totalRevenue = orders.reduce((sum, order) => sum + order.amount, 0);
+    const pending = orders.filter(o => o.status === 'pending').length;
+    const shipped = orders.filter(o => o.status === 'shipped').length;
+
+    document.getElementById('totalOrders').textContent = totalOrders;
+    document.getElementById('totalRevenue').textContent = '$' + totalRevenue.toFixed(2);
+    document.getElementById('pendingOrders').textContent = pending;
+    document.getElementById('shippedOrders').textContent = shipped;
+  }
+
+  function loadOrders(){
+    // Fetch from server
+    fetch('/admin/orders')
+      .then(res => res.json())
+      .then(data => {
+        const tbody = document.getElementById('ordersTable');
+        tbody.innerHTML = '';
+
+        if(data.orders && data.orders.length > 0){
+          data.orders.forEach(order => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td style="color:var(--gold-2); font-weight:700;">${order.orderId}</td>
+              <td>${order.customer.name}</td>
+              <td style="color:var(--gold-1); font-weight:700;">$${order.amount.toFixed(2)}</td>
+              <td>
+                <span class="order-status status-${order.status}">
+                  ${order.status.toUpperCase()}
+                </span>
+              </td>
+              <td>
+                ${order.status === 'pending' ? 
+                  `<button class="send-btn" onclick="shipOrder('${order.orderId}', this)">📦 Mark Shipped</button>` :
+                  `<button class="send-btn shipped" disabled>✓ Shipped</button>`
+                }
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        }
+      })
+      .catch(err => console.log('Orders loaded from cache'));
+  }
+
+  function shipOrder(orderId, btn){
+    btn.classList.add('shipping');
+    btn.disabled = true;
+    btn.textContent = '📤 Sending...';
+
+    setTimeout(() => {
+      btn.classList.remove('shipping');
+      btn.innerHTML = '✓ Shipped';
+      btn.classList.add('shipped');
+      
+      // Update on server (use correct PUT endpoint)
+      fetch(`/admin/order/${orderId}/ship`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status: 'shipped'})
+      }).catch(()=>{});
+    }, 1200);
+  }
+
+  function loadMessages(){
+    const messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+    const container = document.getElementById('messagesContainer');
+    container.innerHTML = '';
+
+    if(messages.length === 0){
+      container.innerHTML = '<div style="color:var(--muted); text-align:center; padding:40px;">No messages yet</div>';
+      return;
+    }
+
+    messages.forEach((msg, idx) => {
+      const msgEl = document.createElement('div');
+      msgEl.style.cssText = `
+        background:rgba(212,175,55,0.08);
+        border:1px solid rgba(212,175,55,0.1);
+        padding:20px;
+        margin-bottom:16px;
+        border-radius:10px;
+        animation:fadeIn 0.4s ease-out;
+        animation-delay:${idx * 0.1}s;
+      `;
+      msgEl.innerHTML = `
+        <div style="color:var(--gold-2); font-weight:700; margin-bottom:8px;">${msg.name}</div>
+        <div style="color:var(--muted); font-size:13px; margin-bottom:12px;">${msg.email} • ${new Date(msg.timestamp).toLocaleString()}</div>
+        <div style="color:white; line-height:1.6;">${msg.message}</div>
+        <button onclick="deleteMessage(${idx})" style="
+          margin-top:12px;
+          padding:6px 12px;
+          background:rgba(255,107,107,0.2);
+          border:1px solid var(--red);
+          color:var(--red);
+          border-radius:6px;
+          cursor:pointer;
+          font-weight:700;
+        ">Delete</button>
+      `;
+      container.appendChild(msgEl);
+    });
+  }
+
+  function deleteMessage(idx){
+    let messages = JSON.parse(localStorage.getItem('contactMessages')) || [];
+    messages.splice(idx, 1);
+    localStorage.setItem('contactMessages', JSON.stringify(messages));
+    loadMessages();
+  }
+
+  // Keyboard shortcut for password
+  document.addEventListener('keypress', (e) => {
+    if(e.key === 'Enter' && document.getElementById('loginContainer').style.display !== 'none'){
+      loginAdmin();
+    }
+  });
+</script>
+
+</body>
+</html>

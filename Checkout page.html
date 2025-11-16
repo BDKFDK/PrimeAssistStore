@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout • PrimeAssistStore.com</title>
+  <script src="https://js.stripe.com/v3/"></script>
+
+  <style>
+    :root{
+      --bg:#050505;
+      --gold-1:#D4AF37;
+      --gold-2:#FFD66B;
+      --muted:#bfbfbf;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:white;
+      font-family:"Montserrat", sans-serif;
+      padding:40px 20px;
+    }
+
+    .container{
+      max-width:800px;
+      margin:0 auto;
+      animation:fadeIn 0.6s ease-out;
+    }
+
+    @media (max-width:768px){
+      .checkout-wrapper{
+        grid-template-columns:1fr;
+      }
+      .form-row{
+        grid-template-columns:1fr;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    @keyframes slideInLeft{
+      from{
+        opacity:0;
+        transform:translateX(-30px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    @keyframes slideInRight{
+      from{
+        opacity:0;
+        transform:translateX(30px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+
+    @keyframes glowPulse{
+      0%, 100%{
+        box-shadow:0 0 15px rgba(212,175,55,0.3);
+      }
+      50%{
+        box-shadow:0 0 30px rgba(212,175,55,0.6), 0 0 50px rgba(255,214,107,0.3);
+      }
+    }
+
+    @keyframes buttonHoverGlow{
+      0%, 100%{
+        box-shadow:0 0 8px rgba(212,175,55,0.2);
+      }
+      50%{
+        box-shadow:0 0 20px rgba(212,175,55,0.5), 0 0 30px rgba(255,214,107,0.3);
+      }
+    }
+
+    @keyframes scaleIn{
+      from{
+        opacity:0;
+        transform:scale(0.95);
+      }
+      to{
+        opacity:1;
+        transform:scale(1);
+      }
+    }
+
+    @keyframes orderNumberPop{
+      0%{
+        opacity:0;
+        transform:scale(0) rotate(-180deg);
+      }
+      50%{
+        transform:scale(1.2) rotate(10deg);
+      }
+      100%{
+        opacity:1;
+        transform:scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes orderNumberFloat{
+      0%, 100%{
+        transform:translateY(0px);
+      }
+      50%{
+        transform:translateY(-20px);
+      }
+    }
+
+    @keyframes confetti{
+      0%{
+        opacity:1;
+        transform:translateY(0) rotateZ(0deg);
+      }
+      100%{
+        opacity:0;
+        transform:translateY(300px) rotateZ(720deg);
+      }
+    }
+
+    .order-animation-overlay{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.8);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:2000;
+      backdrop-filter:blur(5px);
+    }
+
+    .order-number-display{
+      text-align:center;
+      animation:orderNumberPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .order-number-text{
+      font-size:48px;
+      font-weight:900;
+      color:var(--gold-1);
+      text-shadow:0 0 30px rgba(212,175,55,0.8);
+      margin-bottom:20px;
+      animation:orderNumberFloat 2s ease-in-out infinite;
+      letter-spacing:2px;
+    }
+
+    .order-id{
+      font-size:36px;
+      color:var(--gold-2);
+      font-weight:900;
+      margin-bottom:20px;
+      animation:orderNumberFloat 2.5s ease-in-out infinite;
+    }
+
+    .success-message{
+      font-size:18px;
+      color:white;
+      margin-top:20px;
+      animation:fadeIn 1s ease-out 0.5s forwards;
+      opacity:0;
+    }
+
+    .confetti-piece{
+      position:fixed;
+      pointer-events:none;
+      animation:confetti 2s ease-out forwards;
+    }
+
+    .cart-summary{
+      animation:slideInLeft 0.7s ease-out;
+    }
+
+    .payment-form{
+      animation:slideInRight 0.7s ease-out;
+    }
+
+    .logo{
+      animation:glowPulse 3s ease-in-out infinite;
+    }
+
+    .form-group{
+      animation:scaleIn 0.4s ease-out forwards;
+      opacity:0;
+    }
+
+    .form-group:nth-child(1){animation-delay:0.2s}
+    .form-group:nth-child(2){animation-delay:0.3s}
+    .form-group:nth-child(3){animation-delay:0.4s}
+    .form-group:nth-child(4){animation-delay:0.5s}
+    .form-group:nth-child(5){animation-delay:0.6s}
+
+    .submit-btn:hover{
+      animation:buttonHoverGlow 0.6s ease-in-out infinite;
+    }
+
+    .cart-item{
+      animation:fadeIn 0.4s ease-out forwards;
+      opacity:0;
+    }
+
+    .back-link{
+      animation:fadeIn 0.8s ease-out;
+    }
+
+    .header{
+      animation:slideInLeft 0.6s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+  <div class="header">
+    <div class="logo">
+      <img src="Lucid_Origin_A_sleek_luxurious_store_icon_featuring_a_fierce_e_1.jpg" alt="PrimeAssistStore.com Logo" style="width:100%; height:100%; object-fit:contain;">
+    </div>
+    <h1>Secure Checkout</h1>
+  </div>  <div class="checkout-wrapper">
+    <!-- Cart Summary -->
+    <div class="cart-summary">
+      <h2>Order Summary</h2>
+      <div id="cart-items">
+        <!-- Cart items will be populated here -->
+      </div>
+      <div class="cart-total">
+        <span>Total:</span>
+        <span id="total-price">$0.00</span>
+      </div>
+    </div>
+
+    <!-- Payment Form -->
+    <div class="payment-form">
+      <h2>Payment Details</h2>
+      <form id="payment-form">
+        
+        <!-- Customer Info Section -->
+        <div style="margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid rgba(212,175,55,0.1);">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="John Doe" required>
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="john@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="+1 (555) 123-4567" required>
+          </div>
+        </div>
+
+        <!-- Shipping Address Section -->
+        <div style="margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid rgba(212,175,55,0.1);">
+          <h3 style="color:var(--gold-2); margin:0 0 12px 0; font-size:14px;">Shipping Address</h3>
+          
+          <div class="form-group">
+            <label>Street Address</label>
+            <input type="text" id="street" placeholder="123 Main Street" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" id="city" placeholder="New York" required>
+            </div>
+            <div class="form-group">
+              <label>State/Province</label>
+              <input type="text" id="state" placeholder="NY" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Postal Code</label>
+              <input type="text" id="postal" placeholder="10001" required>
+            </div>
+            <div class="form-group">
+              <label>Country</label>
+              <input type="text" id="country" placeholder="United States" value="United States" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Section -->
+        <div>
+          <h3 style="color:var(--gold-2); margin:0 0 12px 0; font-size:14px;">Card Information</h3>
+          
+          <div class="form-group">
+            <label>Cardholder Name</label>
+            <input type="text" id="cardholder" placeholder="Name on card" required>
+          </div>
+
+          <div class="form-group">
+            <label>Card Details</label>
+            <div id="card-element">
+              <div id="card-number-element" style="margin-bottom:8px;"></div>
+              <div style="display:flex; gap:8px;">
+                <div id="card-expiry-element" style="flex:1"></div>
+                <div id="card-cvc-element" style="width:120px"></div>
+              </div>
+            </div>
+            <div id="card-errors" class="error"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Billing Address (Same as Shipping?)</label>
+              <label style="display:flex; align-items:center; margin-top:8px; font-weight:400;">
+                <input type="checkbox" id="same-address" checked style="width:auto; margin-right:8px;">
+                Use shipping address
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Complete Purchase</button>
+        <div id="payment-status" style="margin-top:12px;"></div>
+        <div id="validation-summary" style="margin-top:8px;color:#FFD66B;font-weight:700;"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="back-link">
+    <a href="Homepage.html">← Back to Store</a>
+  </div>
+</div>
+
+<script>
+  // Initialize Stripe
+  const stripe = Stripe('pk_test_51STnSQCIUiFTku4qS9FcS6UzQopNb7R7mcT9IOGO2r5HAFYY4WNNiYYioac8N5D7iNf31OWAncEabP2gwswgbHkR009vVEQfWY');
+  const elements = stripe.elements();
+
+  // Use separate elements (cardNumber, cardExpiry, cardCvc) to avoid the built-in postal input
+  const style = {
+    base: {
+      color: '#fff',
+      fontFamily: '"Montserrat", sans-serif',
+      fontSize: '14px',
+      '::placeholder': { color: '#bfbfbf' }
+    }
+  };
+
+  const cardNumberElement = elements.create('cardNumber', { style });
+  const cardExpiryElement = elements.create('cardExpiry', { style });
+  const cardCvcElement = elements.create('cardCvc', { style });
+
+  cardNumberElement.mount('#card-number-element');
+  cardExpiryElement.mount('#card-expiry-element');
+  cardCvcElement.mount('#card-cvc-element');
+
+  // Card element state indicator
+  const cardStatus = document.createElement('div');
+  cardStatus.id = 'card-status';
+  cardStatus.style.cssText = 'color:#FFD66B; margin-top:8px; font-weight:700;';
+  document.getElementById('card-element').insertAdjacentElement('afterend', cardStatus);
+
+  // Aggregate change handler for card fields
+  function handleCardChange(e){
+    if(e && e.error){
+      cardStatus.textContent = 'Card error: ' + e.error.message;
+      cardStatus.style.color = '#FF6B6B';
+      document.getElementById('card-errors').textContent = e.error.message || '';
+    } else {
+      // If all fields complete, show valid
+      // Stripe doesn't provide a combined 'complete' for separate elements, so we infer from events
+      cardStatus.textContent = 'Enter card details';
+      cardStatus.style.color = '#FFD66B';
+      document.getElementById('card-errors').textContent = '';
+    }
+  }
+
+  cardNumberElement.on('change', handleCardChange);
+  cardExpiryElement.on('change', handleCardChange);
+  cardCvcElement.on('change', handleCardChange);
+
+  // Load cart from localStorage
+  function loadCart(){
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartContainer = document.getElementById('cart-items');
+    // Clear container to avoid duplicates on repeated calls
+    cartContainer.innerHTML = '';
+    let total = 0;
+
+    if(cart.length === 0){
+      cartContainer.innerHTML = '<p style="color:#bfbfbf">Your cart is empty</p>';
+      // Disable submit button when cart empty
+      const submitBtn = document.getElementById('submit-btn');
+      if(submitBtn){ submitBtn.disabled = true; submitBtn.textContent = 'Cart is empty'; }
+      document.getElementById('total-price').textContent = '$0.00';
+      return;
+    }
+
+    cart.forEach(item => {
+      const itemEl = document.createElement('div');
+      itemEl.className = 'cart-item';
+      itemEl.innerHTML = `
+        <span class="item-name">${item.name} x${item.qty}</span>
+        <span class="item-price">$${(item.price * item.qty).toFixed(2)}</span>
+      `;
+      cartContainer.appendChild(itemEl);
+      total += item.price * item.qty;
+    });
+
+    document.getElementById('total-price').textContent = '$' + total.toFixed(2);
+    // Ensure submit button enabled
+    const submitBtn = document.getElementById('submit-btn');
+    if(submitBtn){ submitBtn.disabled = false; submitBtn.textContent = 'Complete Purchase'; }
+  }
+
+  // Handle form submission
+  document.getElementById('payment-form').addEventListener('submit', async(e) => {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Processing...';
+
+    // Client-side validation summary
+    const validationSummary = document.getElementById('validation-summary');
+    validationSummary.textContent = '';
+    const missing = [];
+
+    try {
+      // Validate all required fields
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const street = document.getElementById('street').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const state = document.getElementById('state').value.trim();
+      const postal = document.getElementById('postal').value.trim();
+      const country = document.getElementById('country').value.trim();
+      const cardholder = document.getElementById('cardholder').value.trim();
+
+      if(!name || !email || !phone || !street || !city || !state || !postal || !country || !cardholder){
+        if(!name) missing.push('Full Name');
+        if(!email) missing.push('Email Address');
+        if(!phone) missing.push('Phone Number');
+        if(!street) missing.push('Street Address');
+        if(!city) missing.push('City');
+        if(!state) missing.push('State/Province');
+        if(!postal) missing.push('Postal Code');
+        if(!country) missing.push('Country');
+        if(!cardholder) missing.push('Cardholder Name');
+
+        validationSummary.textContent = 'Please fill: ' + missing.join(', ');
+        document.getElementById('payment-status').innerHTML = '<div class="error">Please fill in required fields</div>';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Complete Purchase';
+        return;
+      }
+
+      // Create payment method
+      const {error, paymentMethod} = await stripe.createPaymentMethod({
+        type: 'card',
+        card: cardNumberElement,
+        billing_details: {
+          name: cardholder,
+          email: email,
+          phone: phone,
+          address: {
+            line1: street,
+            line2: '',
+            city: city,
+            state: state,
+            postal_code: postal,
+            country: country
+          }
+        }
+      });
+
+      if(error){
+        document.getElementById('card-errors').textContent = error.message;
+        document.getElementById('payment-status').innerHTML = '<div class="error">' + error.message + '</div>';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Complete Purchase';
+        // Log card error to validation summary
+        validationSummary.textContent = 'Card error: ' + error.message;
+      } else {
+        // Send to your server to process payment
+        const response = await fetch('/process-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            paymentMethodId: paymentMethod.id,
+            amount: getTotalAmount(),
+            customer: {
+              name: name,
+              email: email,
+              phone: phone,
+              shipping: {
+                street: street,
+                city: city,
+                state: state,
+                postal: postal,
+                country: country
+              }
+            }
+          })
+        });
+
+        const result = await response.json();
+        
+        if(result.success){
+          // Clear cart and show success with animated order number
+          localStorage.removeItem('cart');
+          showOrderAnimation(result.orderId);
+          setTimeout(() => {
+            window.location.href = 'Homepage.html';
+          }, 3000);
+        } else {
+          document.getElementById('payment-status').innerHTML = '<div class="error">' + result.error + '</div>';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Complete Purchase';
+          // show server error in summary for quick feedback
+          validationSummary.textContent = result.error || 'Payment failed';
+        }
+      }
+    } catch(err){
+      document.getElementById('payment-status').innerHTML = '<div class="error">Payment failed: ' + err.message + '</div>';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Complete Purchase';
+    }
+  });
+
+  function getTotalAmount(){
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    // Return integer cents (Stripe expects an integer amount)
+    const total = cart.reduce((sum, item) => sum + (parseFloat(item.price) * (item.qty || 1)), 0);
+    return Math.round(total * 100);
+  }
+
+  function showOrderAnimation(orderId){
+    // Create overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'order-animation-overlay';
+    overlay.innerHTML = `
+      <div class="order-number-display">
+        <div class="order-number-text">✓ ORDER CONFIRMED!</div>
+        <div class="order-id">${orderId}</div>
+        <div class="success-message">Thank you for your purchase!</div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    // Create confetti
+    for(let i = 0; i < 30; i++){
+      setTimeout(() => {
+        createConfetti();
+      }, i * 30);
+    }
+  }
+
+  function createConfetti(){
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti-piece';
+    confetti.textContent = ['🎉', '⭐', '✨', '🌟'][Math.floor(Math.random() * 4)];
+    confetti.style.left = Math.random() * 100 + 'vw';
+    confetti.style.top = '-50px';
+    confetti.style.fontSize = (20 + Math.random() * 20) + 'px';
+    document.body.appendChild(confetti);
+    
+    setTimeout(() => confetti.remove(), 2000);
+  }
+
+  // Load cart on page load
+  loadCart();
+</script>
+
+</body>
+</html>
